@@ -1,0 +1,6 @@
+{
+  "name": "Cadence — Smart Study & Focus Dashboard",
+  "description": "A clean, responsive study and focus dashboard with a customizable 30–180 minute Pomodoro timer, persistent localStorage task manager, and light/dark themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

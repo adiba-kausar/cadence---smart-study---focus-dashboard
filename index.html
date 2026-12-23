@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadence — Smart Study &amp; Focus Dashboard</title>
+    <meta
+      name="description"
+      content="A clean, responsive study and focus dashboard with a customizable 30–180 minute Pomodoro timer, persistent localStorage task manager, and light/dark themes."
+    />
+    <meta property="og:title" content="Cadence — Smart Study &amp; Focus Dashboard" />
+    <meta
+      property="og:description"
+      content="A clean, responsive study and focus dashboard with a customizable 30–180 minute Pomodoro timer, persistent localStorage task manager, and light/dark themes."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var savedMode = localStorage.getItem('cadence_theme');
+          var savedPastel = localStorage.getItem('cadence_pastel_theme');
+          var validPastels = ['pink', 'yellow', 'purple', 'blue', 'green'];
+          var mode = savedMode === 'dark' ? 'dark' : 'light';
+          var pastel = validPastels.indexOf(savedPastel) !== -1 ? savedPastel : 'pink';
+          document.documentElement.setAttribute('data-theme', mode);
+          document.documentElement.setAttribute('data-pastel', pastel);
+          document.documentElement.classList.toggle('dark', mode === 'dark');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-pastel', 'pink');
+        }
+      })();
+    </script>
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body id="top">
+    <div class="app-shell">
+      <header class="topbar">
+        <a href="#top" class="brand">Cadence</a>
+
+        <nav class="top-nav" aria-label="Primary navigation">
+          <a href="#timer-section" class="nav-link">Timer</a>
+          <a href="#tasks-section" class="nav-link">Tasks</a>
+          <a href="#summary-section" class="nav-link">Summary</a>
+        </nav>
+
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Switch color theme"
+          aria-pressed="false"
+        >
+          <svg
+            class="theme-icon icon-sun"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg
+            class="theme-icon icon-moon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="theme-toggle-label">Dark mode</span>
+        </button>
+      </header>
+
+      <main class="main-content">
+        <section class="theme-selector-section" aria-labelledby="theme-selector-heading">
+          <div class="theme-selector-header">
+            <h2 id="theme-selector-heading" class="theme-selector-label">Theme Selector</h2>
+          </div>
+          <div class="theme-swatches" role="group" aria-label="Pastel color themes">
+            <button
+              class="swatch-btn is-active"
+              type="button"
+              data-pastel-choice="pink"
+              aria-pressed="true"
+            >
+              <span class="swatch-dot swatch-pink" aria-hidden="true"></span>
+              <span>Light Pink</span>
+            </button>
+            <button
+              class="swatch-btn"
+              type="button"
+              data-pastel-choice="yellow"
+              aria-pressed="false"
+            >
+              <span class="swatch-dot swatch-yellow" aria-hidden="true"></span>
+              <span>Light Yellow</span>
+            </button>
+            <button
+              class="swatch-btn"
+              type="button"
+              data-pastel-choice="purple"
+              aria-pressed="false"
+            >
+              <span class="swatch-dot swatch-purple" aria-hidden="true"></span>
+              <span>Light Purple</span>
+            </button>
+            <button
+              class="swatch-btn"
+              type="button"
+              data-pastel-choice="blue"
+              aria-pressed="false"
+            >
+              <span class="swatch-dot swatch-blue" aria-hidden="true"></span>
+              <span>Light Blue</span>
+            </button>
+            <button
+              class="swatch-btn"
+              type="button"
+              data-pastel-choice="green"
+              aria-pressed="false"
+            >
+              <span class="swatch-dot swatch-green" aria-hidden="true"></span>
+              <span>Light Green</span>
+            </button>
+          </div>
+        </section>
+
+        <div class="page-intro">
+          <div>
+            <h1 class="page-title">Study &amp; Focus Dashboard</h1>
+            <p class="page-subtitle">Customizable 30–180 minute focus blocks paired with your daily study list.</p>
+          </div>
+          <time id="today-date" class="today-date"></time>
+        </div>
+
+        <div class="workspace-grid">
+          <section id="timer-section" class="panel timer-panel" aria-labelledby="timer-heading">
+            <div class="panel-header">
+              <h2 id="timer-heading" class="panel-title">Pomodoro Timer</h2>
+              <button
+                id="sound-toggle"
+                class="text-action-btn sound-toggle"
+                type="button"
+                aria-pressed="true"
+                title="Toggle completion chime"
+              >
+                <svg
+                  class="sound-icon icon-sound-on"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg
+                  class="sound-icon icon-sound-off"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <line x1="22" y1="9" x2="16" y2="15"></line>
+                  <line x1="16" y1="9" x2="22" y2="15"></line>
+                </svg>
+                <span id="sound-toggle-label">Sound on</span>
+              </button>
+            </div>
+
+            <div class="segmented-control mode-tabs" role="tablist" aria-label="Timer duration mode">
+              <button
+                id="focus-mode-tab"
+                class="segment-btn is-active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-mode="focus"
+              >
+                Focus 60m
+              </button>
+              <button
+                class="segment-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-mode="short"
+              >
+                Short break 5m
+              </button>
+              <button
+                class="segment-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-mode="long"
+              >
+                Long break 15m
+              </button>
+            </div>
+
+            <div class="duration-setting">
+              <div class="duration-row">
+                <label for="focus-duration-input" class="duration-label">
+                  Custom focus duration
+                </label>
+                <div class="duration-input-group">
+                  <input
+                    id="focus-duration-input"
+                    class="duration-input"
+                    type="number"
+                    min="30"
+                    max="180"
+                    step="1"
+                    value="60"
+                    inputmode="numeric"
+                    aria-describedby="focus-duration-hint focus-duration-error"
+                  />
+                  <span class="duration-unit">min</span>
+                </div>
+              </div>
+              <p id="focus-duration-hint" class="duration-hint">Allowed range: 30–180 minutes (up to 3 hours).</p>
+              <p id="focus-duration-error" class="duration-error" role="alert" hidden></p>
+            </div>
+
+            <div class="timer-dial-wrap">
+              <svg class="timer-ring" viewBox="0 0 260 260" aria-hidden="true">
+                <circle class="timer-ring-track" cx="130" cy="130" r="112"></circle>
+                <g class="timer-ticks" id="timer-ticks"></g>
+                <circle
+                  id="timer-progress-ring"
+                  class="timer-ring-progress"
+                  cx="130"
+                  cy="130"
+                  r="112"
+                ></circle>
+              </svg>
+              <div class="timer-readout">
+                <div id="timer-display" class="timer-display" aria-live="off">60:00</div>
+                <p id="timer-status" class="timer-status" aria-live="polite">Ready to focus</p>
+              </div>
+            </div>
+
+            <div id="active-task-bar" class="active-task-bar" hidden>
+              <div class="active-task-copy">
+                <span class="active-task-label">Current focus</span>
+                <span id="active-task-title" class="active-task-title"></span>
+              </div>
+              <button
+                id="clear-active-task"
+                class="icon-btn"
+                type="button"
+                aria-label="Clear focused task"
+                title="Clear focused task"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div class="timer-controls">
+              <button id="start-btn" class="btn btn-primary" type="button">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>Start</span>
+              </button>
+              <button id="pause-btn" class="btn btn-secondary" type="button" disabled>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                </svg>
+                <span>Pause</span>
+              </button>
+              <button id="reset-btn" class="btn btn-ghost" type="button">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <div class="cycle-row">
+              <span class="cycle-label">Cycle progress</span>
+              <div class="cycle-bars" id="cycle-bars" aria-label="Completed sessions in current 4-session cycle">
+                <span class="cycle-bar"></span>
+                <span class="cycle-bar"></span>
+                <span class="cycle-bar"></span>
+                <span class="cycle-bar"></span>
+              </div>
+              <span id="cycle-count-text" class="cycle-count-text">0 of 4</span>
+            </div>
+          </section>
+
+          <section id="tasks-section" class="panel tasks-panel" aria-labelledby="tasks-heading">
+            <div class="panel-header">
+              <h2 id="tasks-heading" class="panel-title">Study Tasks</h2>
+              <p id="task-summary" class="panel-meta">0 remaining · 0 completed</p>
+            </div>
+
+            <form id="task-form" class="task-form" novalidate>
+              <label for="task-input" class="sr-only">New study task</label>
+              <input
+                id="task-input"
+                class="task-input"
+                type="text"
+                maxlength="120"
+                placeholder="What are you working on next?"
+                autocomplete="off"
+              />
+              <label for="task-priority" class="sr-only">Priority</label>
+              <select id="task-priority" class="priority-select" aria-label="Task priority">
+                <option value="normal">Normal</option>
+                <option value="high">High priority</option>
+                <option value="low">Low priority</option>
+              </select>
+              <button id="add-task-btn" class="btn btn-primary add-task-btn" type="submit">
+                Add task
+              </button>
+            </form>
+
+            <div class="tasks-toolbar">
+              <div class="segmented-control filter-tabs" role="tablist" aria-label="Filter tasks">
+                <button
+                  class="segment-btn is-active"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-filter="all"
+                >
+                  All
+                </button>
+                <button
+                  class="segment-btn"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-filter="active"
+                >
+                  Active
+                </button>
+                <button
+                  class="segment-btn"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-filter="completed"
+                >
+                  Completed
+                </button>
+              </div>
+              <button id="clear-completed-btn" class="text-action-btn" type="button" hidden>
+                Clear completed
+              </button>
+            </div>
+
+            <ul id="task-list" class="task-list" aria-label="Study task list"></ul>
+
+            <div id="empty-state" class="empty-state" hidden>
+              <p id="empty-state-title" class="empty-state-title">No tasks yet</p>
+              <p id="empty-state-desc" class="empty-state-desc">
+                Add your first study goal above to start organizing today&rsquo;s session.
+              </p>
+              <button id="empty-state-btn" class="btn btn-secondary btn-sm" type="button" hidden>
+                Show all tasks
+              </button>
+            </div>
+
+            <div class="tasks-footer">
+              <div class="completion-track" aria-hidden="true">
+                <div id="completion-fill" class="completion-fill"></div>
+              </div>
+              <span id="completion-caption" class="completion-caption">0% completed</span>
+            </div>
+          </section>
+        </div>
+
+        <section id="summary-section" class="summary-strip" aria-label="Today's study summary">
+          <div class="summary-item">
+            <span class="summary-label">Focus time today</span>
+            <span id="stat-focus-time" class="summary-value">0 min</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Sessions finished</span>
+            <span id="stat-sessions" class="summary-value">0</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Tasks completed</span>
+            <span id="stat-tasks-done" class="summary-value">0 / 0</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Completion rate</span>
+            <span id="stat-completion-rate" class="summary-value">0%</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p class="footer-note">Cadence · Saved automatically in your browser</p>
+        <p class="footer-shortcuts">
+          Shortcuts: <kbd>Space</kbd> Start or pause · <kbd>R</kbd> Reset timer
+        </p>
+      </footer>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-message" class="toast-message"></span>
+      <button id="toast-action" class="toast-action" type="button" hidden></button>
+    </div>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
