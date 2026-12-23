@@ -1,20 +1,20 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+Focus by AK
 
-# Run and deploy your AI Studio app
+A clean, interactive productivity web application built to help students manage study sessions and daily tasks effectively.
 
-This contains everything you need to run your app locally.
+Features
 
-View your app in AI Studio: https://ai.studio/apps/209b7c25-0da8-493d-addc-9a852ddc2430
+• Custom Focus Timer: Flexible study timer allowing sessions between 30 and 180 minutes with built-in input validation.
+• Pastel Theme Switcher: Switch smoothly between 5 light themes (Light Pink, Light Yellow, Light Purple, Light Blue, and Light Green).
+• Persistent Task Manager: Add, complete, and delete daily tasks saved automatically in the browser's local storage.
+• Responsive Design: Works smoothly across both desktop and mobile screens.
 
-## Run Locally
+Tech Stack
 
-**Prerequisites:**  Node.js
+• HTML5, CSS3, JavaScript / TypeScript
 
+How to Run Locally
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. Clone or download this repository.
+2. Open the project folder in VS Code.
+3. Run npm install followed by npm run dev (or open index.html directly with Live Server).
